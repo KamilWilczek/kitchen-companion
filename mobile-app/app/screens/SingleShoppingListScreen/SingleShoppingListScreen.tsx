@@ -305,7 +305,7 @@ export default function SingleShoppingListScreen() {
         ListEmptyComponent={
           !loading ? (
             <Text style={{ padding: 12, color: colors.muted }}>Your list is empty.</Text>
-          ) : null
+          ) : undefined
         }
         stickySectionHeadersEnabled={false}
       />

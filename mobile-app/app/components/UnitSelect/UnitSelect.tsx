@@ -31,7 +31,7 @@ export function UnitSelect({
 }: UnitSelectProps) {
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
-  const btnRef = useRef<View>(null);
+  const btnRef = useRef<React.ComponentRef<typeof View>>(null);
 
   const screen = Dimensions.get('window');
 

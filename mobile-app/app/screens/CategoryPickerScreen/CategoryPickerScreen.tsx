@@ -111,7 +111,7 @@ export default function CategoryPickerScreen() {
                 <Text style={s.addRowText}>Dodaj własną kategorię</Text>
               </Pressable>
             </View>
-          ) : null
+          ) : undefined
         }
         renderItem={({ item }) => {
           const selected = item.id === selectedId;

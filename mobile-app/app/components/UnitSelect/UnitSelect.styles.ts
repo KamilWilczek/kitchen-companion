@@ -21,7 +21,7 @@ export const s = StyleSheet.create({
   unitSelectChevron: { marginLeft: 6, color: colors.muted },
 
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'transparent',
   },
 

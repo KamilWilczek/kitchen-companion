@@ -7,10 +7,16 @@ export const s = StyleSheet.create({
     backgroundColor: colors.overlay,
     justifyContent: 'flex-end',
   },
+  keyboardAvoider: {
+    flex: 1,
+  },
   sheet: {
     backgroundColor: colors.white,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
+    maxHeight: '90%',
+  },
+  sheetContent: {
     padding: 20,
     gap: 12,
   },
@@ -33,6 +39,7 @@ export const s = StyleSheet.create({
     paddingVertical: 10,
     fontSize: 16,
     backgroundColor: colors.white,
+    color: colors.ink,
   },
   row: {
     flexDirection: 'row',

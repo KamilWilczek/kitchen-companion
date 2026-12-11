@@ -205,20 +205,23 @@ const RecipeForm = forwardRef<RecipeFormHandle, Props>(function RecipeForm({
           <View style={{ gap: 8 }}>
             <Text style={s.label}>Description</Text>
             <TextInput
-              style={[s.input, { minHeight: 80 }]}
+              style={[s.input, s.multilineInput]}
               value={description}
               onChangeText={setDescription}
               multiline
+              submitBehavior="newline"
             />
           </View>
 
           <View style={{ gap: 8 }}>
-            <Text style={s.label}>Source (URL or book)</Text>
+            <Text style={s.label}>Source (URL, book, or both)</Text>
             <TextInput
-              style={[s.input, { minHeight: 80 }]}
+              style={[s.input, s.multilineInput]}
               value={source}
               onChangeText={setSource}
-              placeholder="https://… or 'Cookbook, p. 42'"
+              multiline
+              submitBehavior="newline"
+              placeholder={"Cookbook, p. 42\nhttps://…"}
             />
           </View>
         </>

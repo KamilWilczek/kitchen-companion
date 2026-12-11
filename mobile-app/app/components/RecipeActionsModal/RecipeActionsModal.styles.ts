@@ -25,7 +25,9 @@ export const s = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: colors.white,
     fontSize: 16,
+    color: colors.ink,
   },
+  multilineInput: { minHeight: 80, textAlignVertical: 'top' },
 
   tagsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tag: {

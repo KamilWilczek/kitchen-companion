@@ -40,7 +40,6 @@ export const s = StyleSheet.create({
   title: { fontWeight: '700', fontSize: 16, marginBottom: 2 },
   ingredientCount: { fontSize: 13, color: colors.muted, marginBottom: 4 },
   source: { color: colors.secondary },
-  link: { color: colors.link, textDecorationLine: 'underline' },
   emptyText: { padding: 12, color: colors.muted },
   cardTagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 6 },
   cardTag: {

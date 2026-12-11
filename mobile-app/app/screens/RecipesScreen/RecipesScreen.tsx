@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, FlatList, RefreshControl, ActivityIndicator, Pressable, Linking, TextInput, ScrollView } from 'react-native';
+import { View, Text, FlatList, RefreshControl, ActivityIndicator, Pressable, TextInput, ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from 'App';
@@ -8,6 +8,7 @@ import type { RecipeOut } from 'types/types';
 import { useRecipesApi } from 'api/recipes';
 import RecipeActionsModal from '@app/components/RecipeActionsModal/RecipeActionsModal';
 import { useLoadableData } from 'hooks/useLoadableData';
+import LinkifiedText from '@app/components/LinkifiedText/LinkifiedText';
 import { s } from './RecipesScreen.styles';
 
 type NavProp = NativeStackNavigationProp<RootStackParamList, 'Recipes'>;
@@ -116,7 +117,6 @@ const openActions = (recipe: RecipeOut) => {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
         renderItem={({ item }) => {
-          const isUrl = item.source?.match(/^https?:\/\//i);
           return (
             <Pressable
               onPress={() => navigation.navigate('EditRecipe', { recipe: item })}
@@ -128,16 +128,7 @@ const openActions = (recipe: RecipeOut) => {
                 {item.ingredients.length} {item.ingredients.length === 1 ? 'ingredient' : 'ingredients'}
               </Text>
               {!!item.source && (
-                isUrl ? (
-                  <Text
-                    style={s.link}
-                    onPress={() => Linking.openURL(item.source!)}
-                  >
-                    {item.source}
-                  </Text>
-                ) : (
-                  <Text style={s.source}>{item.source}</Text>
-                )
+                <LinkifiedText style={s.source}>{item.source}</LinkifiedText>
               )}
               {item.tags?.length > 0 && (
                 <View style={s.cardTagsRow}>

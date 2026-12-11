@@ -16,6 +16,7 @@ import { useShoppingListApi } from 'api/shopping_lists';
 
 import RecipeForm from '@app/components/RecipeForm/RecipeForm';
 import ShoppingListPickerModal from '@app/components/ShoppingListPickerModal/ShoppingListPickerModal';
+import LinkifiedText from '@app/components/LinkifiedText/LinkifiedText';
 import { s } from './EditRecipeScreen.styles';
 
 type RouteT = RouteProp<RootStackParamList, 'EditRecipe'>;
@@ -120,9 +121,11 @@ export default function EditRecipeScreen() {
       >
         <View style={s.headerCard}>
           <Text style={s.headerTitle}>{recipe.title}</Text>
-          {!!recipe.source && <Text style={s.headerSub}>{recipe.source}</Text>}
+          {!!recipe.source && (
+            <LinkifiedText style={s.headerSub}>{recipe.source}</LinkifiedText>
+          )}
           {!!recipe.description && (
-            <Text style={s.headerHint}>{recipe.description}</Text>
+            <LinkifiedText style={s.headerHint}>{recipe.description}</LinkifiedText>
           )}
           {!!recipe.tags && recipe.tags.length > 0 && (
             <Text style={s.headerHint}>

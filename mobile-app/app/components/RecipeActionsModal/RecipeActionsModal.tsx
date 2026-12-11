@@ -219,8 +219,9 @@ export default function RecipeActionsModal({
               <TextInput
                 value={description}
                 onChangeText={setDescription}
-                style={[s.input, { minHeight: 80 }]}
+                style={[s.input, s.multilineInput]}
                 multiline
+                submitBehavior="newline"
                 placeholder="Optional"
               />
             </View>
@@ -230,8 +231,10 @@ export default function RecipeActionsModal({
               <TextInput
                 value={source}
                 onChangeText={setSource}
-                style={s.input}
-                placeholder="URL or 'Book, p. 42'"
+                style={[s.input, s.multilineInput]}
+                multiline
+                submitBehavior="newline"
+                placeholder={"Book, p. 42\nhttps://…"}
               />
             </View>
 

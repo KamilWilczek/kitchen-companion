@@ -41,6 +41,10 @@ export const s = StyleSheet.create({
     backgroundColor: colors.white,
     color: colors.ink,
   },
+  multilineInput: {
+    minHeight: 64,
+    textAlignVertical: 'top',
+  },
   row: {
     flexDirection: 'row',
     gap: 12,

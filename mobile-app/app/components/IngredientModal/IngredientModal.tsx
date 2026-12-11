@@ -86,8 +86,10 @@ export default function IngredientModal({
               <View>
                 <Text style={s.label}>Note (optional)</Text>
                 <TextInput
-                  style={s.input}
+                  style={[s.input, s.multilineInput]}
                   placeholder="e.g. semi-dry, freshly ground"
+                  multiline
+                  submitBehavior="newline"
                   value={value.note ?? ''}
                   onChangeText={(t) => onChange({ ...value, note: t || null })}
                 />

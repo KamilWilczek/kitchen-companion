@@ -36,7 +36,12 @@ type Props = {
   selectIngredients?: IngredientSelection;
   ingredientsReadOnly?: boolean;
   mode?: 'full' | 'ingredients-only';
-  onIngredientsChange?: (next: IngredientOut[]) => void;
+  /**
+   * Called after each ingredient add/edit/remove with the new list. When
+   * given, the change is persisted right away: the form takes over the list
+   * the promise resolves to (server ids), and rolls back if it rejects.
+   */
+  onIngredientsCommit?: (next: IngredientOut[]) => Promise<IngredientOut[]>;
 };
 
 const EMPTY_INGREDIENT: IngredientOut = { id: '', name: '', quantity: 0, unit: '' };
@@ -50,7 +55,7 @@ const RecipeForm = forwardRef<RecipeFormHandle, Props>(function RecipeForm({
   selectIngredients,
   ingredientsReadOnly = false,
   mode = 'full',
-  onIngredientsChange,
+  onIngredientsCommit,
 }: Props, ref) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { listTags } = useTagsApi();
@@ -97,10 +102,6 @@ const RecipeForm = forwardRef<RecipeFormHandle, Props>(function RecipeForm({
     };
   }, [isFull]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    onIngredientsChange?.(ingredients);
-  }, [ingredients, onIngredientsChange]);
-
   const canSave = useMemo(() => {
     if (isFull && !title.trim()) return false;
     return ingredients.every((i) => i.name.trim());
@@ -122,19 +123,33 @@ const RecipeForm = forwardRef<RecipeFormHandle, Props>(function RecipeForm({
     setModalVisible(true);
   };
 
-  const handleModalSave = () => {
-    setIngredients((prev) => {
-      if (editingIndex === null) return [...prev, draft];
-      return prev.map((ing, i) => (i === editingIndex ? draft : ing));
-    });
+  const commitIngredients = async (next: IngredientOut[]) => {
+    const previous = ingredients;
+    setIngredients(next);
     setModalVisible(false);
+    if (!onIngredientsCommit) return;
+    try {
+      setIngredients(await onIngredientsCommit(next));
+    } catch (e: any) {
+      setIngredients(previous);
+      Alert.alert('Error', e?.message ?? 'Could not save the ingredient.');
+    }
+  };
+
+  const handleModalSave = () => {
+    const next =
+      editingIndex === null
+        ? [...ingredients, draft]
+        : ingredients.map((ing, i) => (i === editingIndex ? draft : ing));
+    commitIngredients(next);
   };
 
   const handleModalDelete = () => {
-    if (editingIndex !== null) {
-      setIngredients((prev) => prev.filter((_, i) => i !== editingIndex));
+    if (editingIndex === null) {
+      setModalVisible(false);
+      return;
     }
-    setModalVisible(false);
+    commitIngredients(ingredients.filter((_, i) => i !== editingIndex));
   };
 
   const handleCategoryPress = () => {
@@ -176,6 +191,7 @@ const RecipeForm = forwardRef<RecipeFormHandle, Props>(function RecipeForm({
           name: i.name.trim(),
           quantity: Number.isFinite(i.quantity) ? i.quantity : 0,
           unit: i.unit.trim(),
+          note: i.note?.trim() || null,
           category_id: i.category_id ?? null,
         })),
         tag_ids: selectedTagIds,

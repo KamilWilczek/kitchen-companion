@@ -10,7 +10,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { RootStackParamList } from 'App';
-import type { RecipeOut, ShoppingListOut } from 'types/types';
+import type { IngredientOut, RecipeOut, ShoppingListOut } from 'types/types';
 import { useRecipesApi } from 'api/recipes';
 import { useShoppingListApi } from 'api/shopping_lists';
 
@@ -32,10 +32,6 @@ export default function EditRecipeScreen() {
   const { getShoppingLists } = useShoppingListApi();
 
   const [recipe, setRecipe] = useState(initialRecipe);
-  const [ingredientsDraft, setIngredientsDraft] = useState(
-    recipe.ingredients ?? []
-  );
-  const [formKey, setFormKey] = useState(0);
 
   const [selectedIngIds, setSelectedIngIds] = useState<Set<string>>(new Set());
   const selectedCount = selectedIngIds.size;
@@ -48,22 +44,15 @@ export default function EditRecipeScreen() {
     });
   }, []);
 
-  const [saving, setSaving] = useState(false);
-  const saveIngredients = async () => {
-    try {
-      setSaving(true);
-      const updated = await patchRecipe(recipe.id, {
-        ingredients: ingredientsDraft.map(({ category, id, ...rest }) => ({ ...rest, id: id || null })),
-      });
-      setRecipe(updated);
-      setIngredientsDraft(updated.ingredients ?? []);
-      setFormKey((k) => k + 1);
-      Alert.alert('Saved', 'Ingredients updated.');
-    } catch (e: any) {
-      Alert.alert('Error', e?.message ?? 'Could not save ingredients.');
-    } finally {
-      setSaving(false);
-    }
+  // Each ingredient save/remove in the form is persisted immediately.
+  const commitIngredients = async (next: IngredientOut[]) => {
+    const updated = await patchRecipe(recipe.id, {
+      ingredients: next.map(({ category, id, ...rest }) => ({ ...rest, id: id || null })),
+    });
+    setRecipe(updated);
+    // The backend recreates ingredients on every patch, so old ids are gone.
+    setSelectedIngIds(new Set());
+    return updated.ingredients ?? [];
   };
 
   const [pickVisible, setPickVisible] = useState(false);
@@ -135,25 +124,14 @@ export default function EditRecipeScreen() {
         </View>
 
         <RecipeForm
-          key={formKey}
           mode="ingredients-only"
           initial={recipe}
-          onIngredientsChange={setIngredientsDraft}
+          onIngredientsCommit={commitIngredients}
           selectIngredients={{
             selectedIds: selectedIngIds,
             onToggle: toggleIng,
           }}
         />
-
-        <Pressable
-          onPress={saveIngredients}
-          disabled={saving}
-          style={[s.primaryBtn, saving && s.disabled, { marginTop: 16 }]}
-        >
-          <Text style={s.primaryBtnText}>
-            {saving ? 'Saving…' : 'Save ingredients'}
-          </Text>
-        </Pressable>
       </KeyboardAwareScrollView>
 
       <View style={[s.footer, { paddingBottom: Math.max(12, insets.bottom) }]}>
